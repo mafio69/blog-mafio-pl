@@ -47,4 +47,20 @@ class SecurityControllerTest extends WebTestCase
 
         $this->assertResponseIsSuccessful();
     }
+
+    public function testHomePageDegradesWhenSupabaseIsUnreachable(): void
+    {
+        $client = static::createClient();
+
+        $postService = $this->createMock(\App\Service\PostService::class);
+        $postService->method('findPublished')->willThrowException(
+            new \Symfony\Component\HttpClient\Exception\TransportException('Could not resolve host')
+        );
+        static::getContainer()->set(\App\Service\PostService::class, $postService);
+
+        $client->request('GET', '/');
+
+        $this->assertResponseStatusCodeSame(503);
+        $this->assertSelectorTextContains('h2', 'Wpisy chwilowo niedostępne');
+    }
 }

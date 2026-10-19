@@ -63,6 +63,15 @@ jobs:
               set -e
               cd "${{ secrets.VPS_DEPLOY_PATH }}"
               composer install --no-dev --optimize-autoloader --no-interaction || php composer.phar install --no-dev --optimize-autoloader --no-interaction
-              php8.4 bin/console cache:clear --env=prod
+              # Production must never run in dev/debug mode (it exposes stack traces publicly).
+              for f in .env .env.local; do
+                if [ -f "\$f" ]; then
+                  sed -i -e 's/^APP_ENV=.*/APP_ENV=prod/' -e 's/^APP_DEBUG=.*/APP_DEBUG=0/' "\$f"
+                fi
+              done
+              if [ -f .env.local.php ]; then
+                echo "WARNING: .env.local.php overrides .env - check APP_ENV/APP_DEBUG"
+              fi
+              php8.4 bin/console cache:clear --env=prod --no-debug
               echo "Deploy completed at $(date)"
           EOF

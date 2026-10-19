@@ -8,7 +8,9 @@ use App\Service\PostService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\ServiceUnavailableHttpException;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Contracts\HttpClient\Exception\ExceptionInterface as HttpClientException;
 
 class HomeController extends AbstractController
 {
@@ -19,16 +21,32 @@ class HomeController extends AbstractController
         $limit = 10;
         $offset = ($page - 1) * $limit;
 
+        try {
+            $posts = $postService->findPublished($limit, $offset);
+        } catch (HttpClientException) {
+            // Supabase unreachable (e.g. paused project): degrade instead of a 500.
+            return $this->render('home/index.html.twig', [
+                'posts' => [],
+                'currentPage' => $page,
+                'postsUnavailable' => true,
+            ], new Response(status: Response::HTTP_SERVICE_UNAVAILABLE));
+        }
+
         return $this->render('home/index.html.twig', [
-            'posts' => $postService->findPublished($limit, $offset),
+            'posts' => $posts,
             'currentPage' => $page,
+            'postsUnavailable' => false,
         ]);
     }
 
     #[Route('/post/{slug}', name: 'post_show')]
     public function show(string $slug, PostService $postService): Response
     {
-        $post = $postService->findOneBySlug($slug);
+        try {
+            $post = $postService->findOneBySlug($slug);
+        } catch (HttpClientException) {
+            throw new ServiceUnavailableHttpException(60, 'Posts are temporarily unavailable.');
+        }
         if (!$post) {
             throw $this->createNotFoundException('Post not found.');
         }

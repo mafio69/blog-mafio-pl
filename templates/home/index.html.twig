@@ -48,10 +48,17 @@
     {% else %}
         <div style="text-align: center; padding: 6rem 0;">
             <p style="font-size: 1.2rem; margin-bottom: 0.5rem; text-shadow: 0 0 12px #33ff3360;">_</p>
-            <h2 style="font-size: 1.4rem; font-weight: 800; margin-bottom: 1rem;">Wkrótce...</h2>
-            <p style="font-size: 0.8rem; color: var(--fg-muted); max-width: 400px; margin: 0 auto;">
-                Auto-agregowane artykuły ze świata PHP, Docker i DevOps — podsumowane przez AI.
-            </p>
+            {% if postsUnavailable|default(false) %}
+                <h2 style="font-size: 1.4rem; font-weight: 800; margin-bottom: 1rem;">Wpisy chwilowo niedostępne</h2>
+                <p style="font-size: 0.8rem; color: var(--fg-muted); max-width: 400px; margin: 0 auto;">
+                    Spróbuj ponownie za kilka minut.
+                </p>
+            {% else %}
+                <h2 style="font-size: 1.4rem; font-weight: 800; margin-bottom: 1rem;">Wkrótce...</h2>
+                <p style="font-size: 0.8rem; color: var(--fg-muted); max-width: 400px; margin: 0 auto;">
+                    Auto-agregowane artykuły ze świata PHP, Docker i DevOps — podsumowane przez AI.
+                </p>
+            {% endif %}
         </div>
     {% endif %}
 {% endblock %}
