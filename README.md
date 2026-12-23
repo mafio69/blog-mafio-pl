@@ -155,8 +155,8 @@ docker/                 # Local dev Docker setup (PHP-FPM + Caddy)
 
 ## Deployment
 
-Deployment is automated via GitHub Actions (`.github/workflows/deploy.yml`): every push to
-`main` syncs the repo to the VPS over SSH (`rsync`) and runs `composer install --no-dev` +
+Deployment runs via GitHub Actions (`.github/workflows/deploy.yml`), started manually
+(Actions → Deploy to VPS → Run workflow): it syncs the repo to the VPS over SSH (`rsync`) and runs `composer install --no-dev` +
 `cache:clear` remotely. There is no manual `scp` step and no nginx config in this repo — the
 VPS runs PHP 8.4-FPM behind whatever web server is configured there directly (not tracked here).
 
